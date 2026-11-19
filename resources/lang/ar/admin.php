@@ -5,6 +5,7 @@ return [
     'login'                 => 'تسجيل الدخول',
     'logout'                => 'تسجيل الخروج',
     'setting'               => 'الاعدادات',
+    'member_since'          => 'عضو منذ :date',
     'name'                  => 'الاسم',
     'username'              => 'اسم المستخدم',
     'password'              => 'كلمة المرور',

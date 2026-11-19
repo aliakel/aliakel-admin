@@ -5,6 +5,7 @@ return [
     'login'                 => 'Login',
     'logout'                => 'Logout',
     'setting'               => 'Setting',
+    'member_since'          => 'Member since :date',
     'name'                  => 'Name',
     'username'              => 'Username',
     'password'              => 'Password',

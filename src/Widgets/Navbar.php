@@ -2,6 +2,7 @@
 
 namespace AliAkel\Admin\Widgets;
 
+use AliAkel\Admin\Icons\Feather;
 use AliAkel\Admin\Widgets\Navbar\RefreshButton;
 use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Contracts\Support\Renderable;
@@ -77,14 +78,15 @@ class Navbar implements Renderable
 
         return $this->elements[$part]->map(function ($element) {
             if ($element instanceof Htmlable) {
-                return $element->toHtml();
+                $html = $element->toHtml();
+            } elseif ($element instanceof Renderable) {
+                $html = $element->render();
+            } else {
+                $html = (string) $element;
             }
 
-            if ($element instanceof Renderable) {
-                return $element->render();
-            }
-
-            return (string) $element;
+            // Navbar items written for the old AdminLTE theme still use Font Awesome tags.
+            return Feather::replaceLegacyIcons($html);
         })->implode('');
     }
 }

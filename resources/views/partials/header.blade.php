@@ -22,7 +22,9 @@
                     <li class="border-b border-slate-200 px-4 py-4 text-center">
                         <img src="{{ Admin::user()->avatar }}" class="mx-auto h-16 w-16 rounded-full object-cover" alt="">
                         <p class="mt-2 text-sm font-medium text-slate-900">{{ Admin::user()->name }}</p>
-                        <p class="text-xs text-slate-500">Member since {{ Admin::user()->created_at }}</p>
+                        @if (Admin::user()->created_at)
+                            <p class="text-xs text-slate-500">{{ __('admin.member_since', ['date' => Admin::user()->created_at->toDateString()]) }}</p>
+                        @endif
                     </li>
                     <li class="flex items-center justify-between gap-2 px-4 py-3">
                         <a href="{{ admin_url('auth/setting') }}" class="btn btn-default btn-sm">{{ trans('admin.setting') }}</a>

@@ -1474,4 +1474,28 @@
             return this;
         };
     }
+
+    // Header notification counters: hide the badge while it reads 0 (apps update the text live).
+    function syncHeaderCounter(label) {
+        var text = (label.textContent || '').trim();
+        label.classList.toggle('is-zero', text === '' || text === '0');
+    }
+
+    function watchHeaderCounters() {
+        document.querySelectorAll('header .dropdown > .dropdown-toggle > .label').forEach(function (label) {
+            syncHeaderCounter(label);
+
+            if (label.__laCounterObserver || !window.MutationObserver) {
+                return;
+            }
+
+            label.__laCounterObserver = new MutationObserver(function () {
+                syncHeaderCounter(label);
+            });
+            label.__laCounterObserver.observe(label, { childList: true, characterData: true, subtree: true });
+        });
+    }
+
+    $(watchHeaderCounters);
+    $(document).on('pjax:end', watchHeaderCounters);
 })(jQuery);

@@ -179,6 +179,10 @@ class Feather
         'hashtag'                 => 'hash',
         'television'              => 'tv',
         'area-chart'              => 'bar-chart-2',
+        'chart-bar'               => 'bar-chart-2',
+        'chart-line'              => 'trending-up',
+        'chart-area'              => 'bar-chart-2',
+        'chart-pie'               => 'pie-chart',
         'line-chart'              => 'trending-up',
         'signal'                  => 'bar-chart-2',
         'bolt'                    => 'zap',
@@ -415,6 +419,28 @@ class Feather
         return $token;
     }
 
+    /**
+     * Replace legacy Font Awesome tags (`<i class="fa fa-envelope"></i>`, `far fa-bell`, …) in
+     * an HTML fragment with Feather SVGs, so custom navbar/menu HTML written for the old
+     * AdminLTE theme shows its icons. Elements without an fa-* class are left untouched.
+     */
+    public static function replaceLegacyIcons(string $html): string
+    {
+        if (stripos($html, 'fa-') === false) {
+            return $html;
+        }
+
+        return (string) preg_replace_callback(
+            '#<i\b([^>]*)\bclass\s*=\s*(["\'])([^"\']*\bfa-[a-z0-9-]+[^"\']*)\2([^>]*)>\s*</i>#i',
+            function (array $match) {
+                $icon = self::render($match[3]);
+
+                return $icon === '' ? $match[0] : $icon;
+            },
+            $html
+        );
+    }
+
     public static function exists(string $name): bool
     {
         return isset(self::paths()[$name]);
@@ -460,7 +486,7 @@ class Feather
     protected static function iconToken(string $name): string
     {
         foreach (preg_split('/\s+/', trim($name), -1, PREG_SPLIT_NO_EMPTY) as $token) {
-            if ($token === 'fa' || $token === 'icon' || isset(self::$modifiers[$token]) || self::isUtility($token)) {
+            if (self::isStyleToken($token) || isset(self::$modifiers[$token]) || self::isUtility($token)) {
                 continue;
             }
 
@@ -476,7 +502,7 @@ class Feather
         $iconTaken = false;
 
         foreach (preg_split('/\s+/', trim($name.' '.$class), -1, PREG_SPLIT_NO_EMPTY) as $token) {
-            if ($token === 'fa' || $token === 'icon') {
+            if (self::isStyleToken($token)) {
                 continue;
             }
 
@@ -498,6 +524,14 @@ class Feather
         }
 
         return implode(' ', array_unique($classes));
+    }
+
+    /**
+     * Font Awesome family/style prefixes (fa, far, fas, fab, …) carry no icon name.
+     */
+    protected static function isStyleToken(string $token): bool
+    {
+        return in_array($token, ['fa', 'far', 'fas', 'fab', 'fal', 'fad', 'fat', 'fa-solid', 'fa-regular', 'fa-brands', 'fa-light', 'icon'], true);
     }
 
     protected static function isUtility(string $token): bool
