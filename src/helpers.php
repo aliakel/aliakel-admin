@@ -259,7 +259,60 @@ if (!function_exists('admin_translate_label')) {
             }
         }
 
-        return $label;
+        // A menu title written in another language ("Dashboard" while the admin is Arabic).
+        $alias = admin_menu_title_aliases()[mb_strtolower($label)] ?? null;
+
+        if ($alias !== null) {
+            return $alias;
+        }
+
+        // The application's own translations (`__('Notifications')` from lang/*.json).
+        $translated = __($label);
+
+        return is_string($translated) && $translated !== '' ? $translated : $label;
+    }
+}
+
+if (!function_exists('admin_menu_title_aliases')) {
+
+    /**
+     * Every stored title of every menu item (all languages, lower-cased) => its title in the current locale.
+     *
+     * @return array<string, string>
+     */
+    function admin_menu_title_aliases(): array
+    {
+        static $maps = [];
+
+        $locale = app()->getLocale();
+
+        if (isset($maps[$locale])) {
+            return $maps[$locale];
+        }
+
+        $map = [];
+
+        $walk = function (array $items) use (&$walk, &$map) {
+            foreach ($items as $item) {
+                $localized = admin_menu_title($item);
+
+                foreach (admin_menu_titles($item) as $title) {
+                    $map[mb_strtolower($title)] ??= $localized;
+                }
+
+                if (!empty($item['children']) && is_array($item['children'])) {
+                    $walk($item['children']);
+                }
+            }
+        };
+
+        try {
+            $walk(\AliAkel\Admin\Facades\Admin::menu());
+        } catch (\Throwable $e) {
+            // Menu may be unavailable outside an authenticated admin request.
+        }
+
+        return $maps[$locale] = $map;
     }
 }
 
