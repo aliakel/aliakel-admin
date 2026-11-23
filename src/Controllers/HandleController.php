@@ -6,6 +6,7 @@ use AliAkel\Admin\Actions\Action;
 use AliAkel\Admin\Actions\GridAction;
 use AliAkel\Admin\Actions\Response;
 use AliAkel\Admin\Actions\RowAction;
+use AliAkel\Admin\Grid\Selectable;
 use AliAkel\Admin\Widgets\Form;
 use Exception;
 use Illuminate\Contracts\Support\Renderable;
@@ -13,6 +14,8 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
+use ReflectionClass;
 
 class HandleController extends Controller
 {
@@ -41,24 +44,10 @@ class HandleController extends Controller
      */
     protected function resolveForm(Request $request)
     {
-        if (!$request->has('_form_')) {
-            throw new Exception('Invalid form request.');
-        }
-
-        $formClass = $request->get('_form_');
-
-        if (!class_exists($formClass)) {
-            throw new Exception("Form [{$formClass}] does not exist.");
-        }
+        $formClass = $this->allowedClass($request->get('_form_'), Form::class);
 
         /** @var Form $form */
-        $form = app($formClass);
-
-        if (!method_exists($form, 'handle')) {
-            throw new Exception("Form method {$formClass}::handle() does not exist.");
-        }
-
-        return $form;
+        return app($formClass);
     }
 
     /**
@@ -108,24 +97,10 @@ class HandleController extends Controller
      */
     protected function resolveActionInstance(Request $request)
     {
-        if (!$request->has('_action')) {
-            throw new Exception('Invalid action request.');
-        }
+        $actionClass = $this->allowedClass(str_replace('_', '\\', (string) $request->get('_action')), Action::class);
 
-        $actionClass = str_replace('_', '\\', $request->get('_action'));
-
-        if (!class_exists($actionClass)) {
-            throw new Exception("Form [{$actionClass}] does not exist.");
-        }
-
-        /** @var GridAction $form */
-        $action = app($actionClass);
-
-        if (!method_exists($action, 'handle')) {
-            throw new Exception("Action method {$actionClass}::handle() does not exist.");
-        }
-
-        return $action;
+        /** @var Action $action */
+        return app($actionClass);
     }
 
     /**
@@ -148,42 +123,78 @@ class HandleController extends Controller
     /**
      * @param Request $request
      *
-     * @return mixed|string|string[]
+     * @return mixed
      */
     public function handleSelectable(Request $request)
     {
-        $class = $request->get('selectable');
+        $class = $this->allowedClass(str_replace('_', '\\', (string) $request->get('selectable')), Selectable::class);
+
+        // Selectable::__construct($multiple = false, $key = ''): only scalar values are passed on.
         $args = $request->get('args', []);
-
-        $class = str_replace('_', '\\', $class);
-
-        if (class_exists($class)) {
-            /** @var \AliAkel\Admin\Grid\Selectable $selectable */
-            $selectable = new $class(...array_values($args));
-
-            return $selectable->render();
+        if (!is_array($args)) {
+            abort(404);
+        }
+        $args = array_slice(array_values($args), 0, 2);
+        foreach ($args as $arg) {
+            if (!is_scalar($arg) && $arg !== null) {
+                abort(404);
+            }
         }
 
-        return $class;
+        /** @var Selectable $selectable */
+        $selectable = new $class(...$args);
+
+        return $selectable->render();
     }
 
     /**
      * @param Request $request
      *
-     * @return mixed|string|string[]
+     * @return mixed
      */
     public function handleRenderable(Request $request)
     {
-        $class = $request->get('renderable');
-        $key = $request->get('key');
+        $class = $this->allowedClass(str_replace('_', '\\', (string) $request->get('renderable')), Renderable::class);
 
-        $class = str_replace('_', '\\', $class);
+        /** @var Renderable $renderable */
+        $renderable = new $class();
 
-        if (class_exists($class)) {
-            /** @var Renderable $selectable */
-            $renderable = new $class();
+        return $renderable->render($request->get('key'));
+    }
 
-            return $renderable->render($key);
+    /**
+     * The class name comes from the request: only accept an existing, instantiable subclass of the
+     * expected type (and, when config admin.handle.allowed is set, one of the listed classes or
+     * namespaces). Anything else is a 404; the input is never echoed back.
+     *
+     * @param mixed  $class
+     * @param string $expected
+     *
+     * @return string
+     */
+    protected function allowedClass($class, string $expected): string
+    {
+        if (!is_string($class) || $class === '' || !preg_match('/^\\\\?[A-Za-z_][A-Za-z0-9_]*(\\\\[A-Za-z_][A-Za-z0-9_]*)*$/', $class)) {
+            abort(404);
+        }
+        $class = ltrim($class, '\\');
+
+        if (!class_exists($class) || !is_subclass_of($class, $expected) || !(new ReflectionClass($class))->isInstantiable()) {
+            abort(404);
+        }
+
+        // Laravel/Symfony classes also implement Renderable; they are never admin renderables.
+        if ($expected === Renderable::class && Str::startsWith($class, ['Illuminate\\', 'Laravel\\', 'Symfony\\'])) {
+            abort(404);
+        }
+
+        $allowed = (array) config('admin.handle.allowed', []);
+        if ($allowed !== [] && !collect($allowed)->contains(function ($entry) use ($class) {
+            $entry = ltrim((string) $entry, '\\');
+
+            return $class === $entry || (Str::endsWith($entry, '\\') && Str::startsWith($class, $entry));
+        })) {
+            abort(404);
         }
 
         return $class;

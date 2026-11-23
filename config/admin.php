@@ -69,6 +69,22 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Classes the _handle_* endpoints may build
+    |--------------------------------------------------------------------------
+    |
+    | _handle_form_, _handle_action_, _handle_selectable_ and _handle_renderable_
+    | take a class name from the request. It must already extend the expected
+    | type (Form, Action, Selectable, Renderable). List class names or namespace
+    | prefixes ending in a backslash here to also limit them to your own code,
+    | e.g. ['App\\Admin\\']. Empty = type check only.
+    |
+    */
+    'handle' => [
+        'allowed' => [],
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | AliAkel Admin install directory
     |--------------------------------------------------------------------------
     |

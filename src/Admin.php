@@ -311,6 +311,16 @@ class Admin
             'middleware' => config('admin.route.middleware'),
         ];
 
+        // Without middleware every admin route (users, roles, uploads, _handle_*) would be public,
+        // e.g. when config/admin.php is missing. Refuse to boot instead of exposing them.
+        if (empty($attributes['middleware'])) {
+            throw new \RuntimeException(
+                'laravel-admin: config admin.route.middleware is empty, so the admin routes would have no '
+                .'authentication. Publish config/admin.php (php artisan vendor:publish --tag=laravel-admin-config) '
+                .'and set admin.route.middleware (default: [\'web\', \'admin\']).'
+            );
+        }
+
         app('router')->group($attributes, function ($router) {
 
             /* @var \Illuminate\Support\Facades\Route $router */
