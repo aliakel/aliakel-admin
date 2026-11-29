@@ -1233,6 +1233,7 @@ input.content {
 [dir="rtl"] .table > thead > tr > th,
 [dir="rtl"] .table > tbody > tr > td,
 [dir="rtl"] .table > tfoot > tr > td {
+    direction: rtl;
     text-align: right;
 }
 
@@ -1764,6 +1765,13 @@ body[data-skin$="-light"] .sidebar-form input {
 
 .grid-box .grid-table.table-hover > tbody > tr:hover > td {
     background: #f8fafc;
+}
+
+[dir="rtl"] .grid-box .grid-table > thead > tr > th,
+[dir="rtl"] .grid-box .grid-table > tbody > tr > td,
+[dir="rtl"] .grid-box .grid-table > tfoot > tr > td {
+    direction: rtl;
+    text-align: right;
 }
 
 .grid-dropdown-actions > .dropdown-toggle {

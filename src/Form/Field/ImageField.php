@@ -141,7 +141,7 @@ trait ImageField
             return $target;
         }
 
-        $image = $this->imageManager()->read($target);
+        $image = $this->readImage($target);
 
         foreach ($this->interventionCalls as $call) {
             call_user_func_array([$image, $call['method']], $call['arguments']);
@@ -154,7 +154,7 @@ trait ImageField
         $quality = $this->compressQuality ?? 90;
 
         if ($needsWebpConversion || ($this->convertToWebp && $alreadyWebp)) {
-            file_put_contents($target, (string) $image->toWebp($quality));
+            file_put_contents($target, (string) $this->encodeAs($image, 'webp', $quality));
         } elseif ($this->compressQuality !== null) {
             $ext = strtolower(pathinfo($target, PATHINFO_EXTENSION));
             file_put_contents($target, (string) $this->encodeByExtension($image, $ext, $quality));
@@ -282,7 +282,7 @@ trait ImageField
             $path = Str::replaceLast('.'.$ext, '', $this->name);
             $path = $path.'-'.$name.'.'.$ext;
 
-            $image = $this->imageManager()->read($file->getRealPath());
+            $image = $this->readImage($file->getRealPath());
 
             $action = $size[2] ?? 'contain';
             // Match legacy "resize + canvas" by containing into a fixed box.
@@ -316,15 +316,6 @@ trait ImageField
         if (!class_exists(ImageManager::class)) {
             throw new \Exception('To use image handling and manipulation, please install [intervention/image] first.');
         }
-    }
-
-    protected function imageManager(): ImageManager
-    {
-        if (extension_loaded('imagick')) {
-            return ImageManager::imagick();
-        }
-
-        return ImageManager::gd();
     }
 
     protected function shouldProcessImage(): bool
@@ -396,7 +387,7 @@ trait ImageField
         $options = $this->watermarkOptions;
         $watermarkPath = $this->resolveWatermarkPath($options['path']);
 
-        $watermark = $this->imageManager()->read($watermarkPath);
+        $watermark = $this->readImage($watermarkPath);
 
         $targetWidth = (int) max(1, round($image->width() * ($options['size'] / 100)));
         $watermark->scale(width: $targetWidth);
@@ -404,7 +395,7 @@ trait ImageField
         $position = $options['position'];
         $offset = in_array($position, ['center', 'centre'], true) ? 0 : 10;
 
-        $image->place($watermark, $position, $offset, $offset, $options['opacity']);
+        $this->placeImage($image, $watermark, $position, $offset, (int) $options['opacity']);
     }
 
     /**
@@ -446,7 +437,7 @@ trait ImageField
         $quality = $this->compressQuality ?? 90;
 
         if ($this->convertToWebp) {
-            return (string) $image->toWebp($quality);
+            return (string) $this->encodeAs($image, 'webp', $quality);
         }
 
         return (string) $image->encode();
@@ -462,11 +453,68 @@ trait ImageField
     protected function encodeByExtension(ImageInterface $image, string $ext, int $quality)
     {
         return match ($ext) {
-            'webp' => $image->toWebp($quality),
-            'png'  => $image->toPng(),
-            'gif'  => $image->toGif(),
-            'avif' => $image->toAvif($quality),
-            default => $image->toJpeg($quality),
+            'webp' => $this->encodeAs($image, 'webp', $quality),
+            'png'  => $this->encodeAs($image, 'png', $quality),
+            'gif'  => $this->encodeAs($image, 'gif', $quality),
+            'avif' => $this->encodeAs($image, 'avif', $quality),
+            default => $this->encodeAs($image, 'jpg', $quality),
         };
+    }
+
+    protected function imageManager(): ImageManager
+    {
+        if (method_exists(ImageManager::class, 'gd')) {
+            return extension_loaded('imagick') ? ImageManager::imagick() : ImageManager::gd();
+        }
+
+        $driver = extension_loaded('imagick')
+            ? \Intervention\Image\Drivers\Imagick\Driver::class
+            : \Intervention\Image\Drivers\Gd\Driver::class;
+
+        return ImageManager::usingDriver($driver);
+    }
+
+    protected function readImage(mixed $source): ImageInterface
+    {
+        $manager = $this->imageManager();
+
+        if (method_exists($manager, 'read')) {
+            return $manager->read($source);
+        }
+
+        return $manager->decode($source);
+    }
+
+    protected function placeImage(ImageInterface $image, ImageInterface $watermark, string $position, int $offset, int $opacity): void
+    {
+        if (method_exists($image, 'place')) {
+            $image->place($watermark, $position, $offset, $offset, $opacity);
+
+            return;
+        }
+
+        $image->insert($watermark, $offset, $offset, $position, $opacity / 100);
+    }
+
+    /**
+     * @return mixed
+     */
+    protected function encodeAs(ImageInterface $image, string $extension, int $quality)
+    {
+        $method = match ($extension) {
+            'webp' => 'toWebp',
+            'png' => 'toPng',
+            'gif' => 'toGif',
+            'avif' => 'toAvif',
+            default => 'toJpeg',
+        };
+
+        if (method_exists($image, $method)) {
+            return in_array($extension, ['png', 'gif'], true)
+                ? $image->{$method}()
+                : $image->{$method}($quality);
+        }
+
+        return $image->encodeUsingFileExtension($extension, quality: $quality);
     }
 }

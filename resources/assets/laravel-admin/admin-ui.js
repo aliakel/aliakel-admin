@@ -883,11 +883,21 @@
             }
 
             if (!instance) {
-                instance = new Popover($element, option || {});
+                instance = new Popover($element, $.extend({}, Popover.DEFAULTS, option || {}));
                 $element.data('bs.popover', instance);
             }
         });
     };
+
+    Popover.DEFAULTS = {
+        html: false,
+        placement: 'top',
+        container: false,
+        content: '',
+        template: '<div class="popover" role="tooltip"><div class="arrow"></div><h3 class="popover-title"></h3><div class="popover-content"></div></div>'
+    };
+
+    $.fn.popover.Constructor = Popover;
 
     $.fn.bootstrapSwitch = function (options) {
         options = options || {};
