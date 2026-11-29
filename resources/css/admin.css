@@ -1850,6 +1850,90 @@ body[data-skin$="-light"] .sidebar-form input {
     background: #f8fafc;
 }
 
+/* Filter fields: label above a full-width control, so labels never wrap in
+   narrow (1/2, 1/3) filter columns. */
+.filter-box .fields-group > .form-group {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.4rem;
+    margin: 0 0 1rem;
+}
+
+.filter-box .fields-group > .form-group > label.control-label {
+    width: auto;
+    min-width: 0;
+    max-width: none;
+    float: none;
+    padding: 0;
+    margin: 0;
+    text-align: start;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: #334155;
+}
+
+.filter-box .fields-group > .form-group > [class*="col-"] {
+    width: 100%;
+    max-width: 100%;
+    float: none;
+    padding: 0;
+}
+
+/* Same height for text inputs, date ranges and selects. */
+.filter-box .input-group,
+.filter-box .input-group.input-group-sm {
+    min-height: 2.75rem;
+}
+
+.filter-box .input-group.input-group-sm > .form-control {
+    font-size: 0.875rem;
+    padding-top: 0;
+    padding-bottom: 0;
+}
+
+.filter-box .input-group.input-group-sm > .input-group-addon {
+    font-size: 0.875rem;
+}
+
+.filter-box select.form-control,
+.filter-box .select2-container--default .select2-selection--single {
+    height: 2.75rem;
+    min-height: 2.75rem;
+}
+
+/* Footer: buttons aligned with the fields and at regular size. */
+.filter-box .box-footer > .row > [class*="col-"] {
+    width: 100%;
+    max-width: 100%;
+}
+
+.filter-box .box-footer .col-md-2:empty {
+    display: none;
+}
+
+.filter-box .box-footer .col-md-8 {
+    width: 100%;
+    max-width: 100%;
+    padding: 0;
+}
+
+.filter-box .box-footer .btn.btn-sm {
+    min-height: 2.5rem;
+    padding: 0.5rem 1.15rem;
+    gap: 0.4rem;
+    font-size: 0.875rem;
+}
+
+.filter-box .box-footer .btn.btn-sm .feather-icon,
+.filter-box .box-footer .btn.btn-sm svg {
+    width: 1rem;
+    height: 1rem;
+}
+
 .grid-box .la-row-selected > td {
     background: #f0f9ff;
 }
