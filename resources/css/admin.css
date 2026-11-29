@@ -1800,21 +1800,31 @@ body[data-skin$="-light"] .sidebar-form input {
     float: none;
 }
 
-.grid-toolbar .btn-group > .btn,
+/* Every toolbar button gets the same box, including custom tools appended
+   with $grid->tools() (e.g. a plain .btn-sm .btn-warning), so the row lines up. */
+.grid-toolbar .btn,
 .grid-toolbar .dropdown > .dropdown-toggle {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: 0.35rem;
     height: 2.75rem;
+    min-height: 2.75rem;
     margin: 0 !important;
     padding: 0 0.9rem;
-    border: 1px solid #e2e8f0;
     border-radius: 0.5rem;
-    background: #fff;
-    color: #334155;
     font-size: 0.875rem;
     font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
     box-shadow: none;
+}
+
+.grid-toolbar .btn-group > .btn,
+.grid-toolbar .dropdown > .dropdown-toggle {
+    border: 1px solid #e2e8f0;
+    background: #fff;
+    color: #334155;
 }
 
 .grid-toolbar .btn-group > .btn:hover,
@@ -1843,11 +1853,16 @@ body[data-skin$="-light"] .sidebar-form input {
     gap: 0.5rem;
 }
 
+/* Square when it only holds the caret; grows to fit the selected scope label. */
 .grid-toolbar .btn-group > .dropdown-toggle {
-    width: 2.75rem;
-    padding-right: 0;
-    padding-left: 0;
-    justify-content: center;
+    width: auto;
+    min-width: 2.75rem;
+    padding-right: 0.75rem;
+    padding-left: 0.75rem;
+}
+
+.grid-toolbar .btn-group > .dropdown-toggle > span:not([class]):empty {
+    display: none;
 }
 
 .grid-box > .filter-box {
