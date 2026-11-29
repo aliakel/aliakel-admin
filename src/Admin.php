@@ -229,7 +229,7 @@ class Admin
     public static function favicon($favicon = null)
     {
         if (is_null($favicon)) {
-            return static::$favicon;
+            return static::$favicon ?? (config('admin.favicon') ?: null);
         }
 
         static::$favicon = $favicon;

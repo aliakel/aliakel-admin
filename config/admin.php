@@ -40,6 +40,20 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | AliAkel Admin login logo and favicon
+    |--------------------------------------------------------------------------
+    |
+    | login_logo: image URL shown above the name on the login page (null: none).
+    | favicon: icon URL for the browser tab on every admin page, the login page
+    | included (null: none). Admin::favicon('…') at runtime takes precedence.
+    |
+    */
+    'login_logo' => null,
+
+    'favicon' => null,
+
+    /*
+    |--------------------------------------------------------------------------
     | AliAkel Admin bootstrap setting
     |--------------------------------------------------------------------------
     |

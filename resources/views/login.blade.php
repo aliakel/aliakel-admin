@@ -23,6 +23,11 @@
         @endforeach
     </div>
     @endif
+    @if($loginLogo = config('admin.login_logo'))
+    <a href="{{ admin_url('/') }}" class="mb-3 flex justify-center" tabindex="-1" aria-hidden="true">
+      <img src="{{ $loginLogo }}" alt="" class="h-16 w-16 rounded-2xl object-contain" width="64" height="64">
+    </a>
+    @endif
     <a href="{{ admin_url('/') }}" class="mb-1 block text-center text-2xl font-semibold text-slate-900">{{config('admin.name')}}</a>
     <p class="mb-6 text-center text-sm text-slate-500">{{ trans('admin.login') }}</p>
 
