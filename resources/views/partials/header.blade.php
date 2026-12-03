@@ -28,7 +28,7 @@
                     </li>
                     @if (\AliAkel\Admin\Auth\TwoFactor::available(Admin::user()))
                     <li class="border-b border-slate-200 text-center">
-                        <a href="{{ admin_url('auth/two-factor') }}">{{ trans('admin::admin.two_factor') }}</a>
+                        <a href="{{ admin_url('auth/two-factor') }}">{{ trans('aliakel-admin::admin.two_factor') }}</a>
                     </li>
                     @endif
                     <li class="flex items-center justify-between gap-2 px-4 py-3">

@@ -65,7 +65,7 @@ class TwoFactorController extends Controller
         $recoveryCodes = $secret ? TwoFactor::enable($user, $secret, $code) : null;
 
         if (!$recoveryCodes) {
-            $this->fail(trans('admin::admin.two_factor_invalid'));
+            $this->fail(trans('aliakel-admin::admin.two_factor_invalid'));
         }
 
         $request->session()->forget(self::PENDING_SECRET);
@@ -110,13 +110,13 @@ class TwoFactorController extends Controller
         $key = 'admin-two-factor:'.$user->getKey();
 
         if (RateLimiter::tooManyAttempts($key, 5)) {
-            $this->fail(trans('admin::admin.too_many_attempts', ['seconds' => RateLimiter::availableIn($key)]));
+            $this->fail(trans('aliakel-admin::admin.too_many_attempts', ['seconds' => RateLimiter::availableIn($key)]));
         }
 
         RateLimiter::hit($key, 300);
 
         if (!TwoFactor::verify($user, $this->code($request))) {
-            $this->fail(trans('admin::admin.two_factor_invalid'));
+            $this->fail(trans('aliakel-admin::admin.two_factor_invalid'));
         }
 
         RateLimiter::clear($key);

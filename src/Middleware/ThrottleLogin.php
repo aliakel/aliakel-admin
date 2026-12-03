@@ -29,7 +29,7 @@ class ThrottleLogin
 
         if (RateLimiter::tooManyAttempts($key, $maxAttempts)) {
             throw ValidationException::withMessages([
-                'username' => trans('admin::admin.too_many_attempts', ['seconds' => RateLimiter::availableIn($key)]),
+                'username' => trans('aliakel-admin::admin.too_many_attempts', ['seconds' => RateLimiter::availableIn($key)]),
             ])->status(429)->redirectTo(admin_url('auth/login'));
         }
 

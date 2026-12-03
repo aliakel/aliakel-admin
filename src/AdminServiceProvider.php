@@ -82,8 +82,9 @@ class AdminServiceProvider extends ServiceProvider
     {
         $this->loadViewsFrom(__DIR__.'/../resources/views', 'admin');
 
-        // admin::admin.* works even when the app's published lang files are older.
-        $this->loadTranslationsFrom(__DIR__.'/../resources/lang', 'admin');
+        // aliakel-admin::admin.* works even when the app's published lang files are older.
+        // Not the plain "admin" namespace: an app's own Admin module may register that one.
+        $this->loadTranslationsFrom(__DIR__.'/../resources/lang', 'aliakel-admin');
 
         $this->ensureHttps();
 

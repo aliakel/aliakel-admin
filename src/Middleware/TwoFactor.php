@@ -29,7 +29,7 @@ class TwoFactor
         }
 
         if ($request->expectsJson() || ($request->ajax() && !$request->pjax())) {
-            abort(403, trans('admin::admin.two_factor_required'));
+            abort(403, trans('aliakel-admin::admin.two_factor_required'));
         }
 
         return redirect()->guest(admin_url('auth/two-factor'));
