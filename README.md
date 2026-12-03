@@ -88,6 +88,28 @@ Main settings live in `config/admin.php`:
 - Theme / accent colors
 - Locale & RTL
 
+## Login rate limit
+
+5 login attempts per IP address per minute. Change it in `config/admin.php` (`login_throttle`) or with `ADMIN_LOGIN_MAX_ATTEMPTS`. Behind a proxy or load balancer, configure Laravel's trusted proxies, otherwise all admins share the proxy's IP.
+
+## Two-factor authentication
+
+On by default: after login every admin must set up an authenticator app before using the panel.
+
+```dotenv
+ADMIN_2FA_ENABLED=true   # false turns the feature off
+ADMIN_2FA_FORCE=true     # false makes it optional (user menu > Two-factor authentication)
+```
+
+When upgrading an existing app, add the new columns. Two-factor stays inactive until they exist:
+
+```bash
+php artisan vendor:publish --tag=laravel-admin-migrations
+php artisan migrate
+```
+
+If an admin loses both their device and recovery codes: `php artisan admin:reset-two-factor {username}`.
+
 ## Author
 
 | | |

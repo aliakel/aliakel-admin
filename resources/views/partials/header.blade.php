@@ -26,6 +26,11 @@
                             <p class="text-xs text-slate-500">{{ __('admin.member_since', ['date' => Admin::user()->created_at->toDateString()]) }}</p>
                         @endif
                     </li>
+                    @if (\AliAkel\Admin\Auth\TwoFactor::available(Admin::user()))
+                    <li class="border-b border-slate-200 text-center">
+                        <a href="{{ admin_url('auth/two-factor') }}">{{ trans('admin::admin.two_factor') }}</a>
+                    </li>
+                    @endif
                     <li class="flex items-center justify-between gap-2 px-4 py-3">
                         <a href="{{ admin_url('auth/setting') }}" class="btn btn-default btn-sm">{{ trans('admin.setting') }}</a>
                         <a href="{{ admin_url('auth/logout') }}" class="btn btn-default btn-sm">{{ trans('admin.logout') }}</a>

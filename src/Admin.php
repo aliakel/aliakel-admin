@@ -343,10 +343,14 @@ class Admin
 
             /* @var \Illuminate\Routing\Router $router */
             $router->get('auth/login', $authController.'@getLogin')->name('admin.login');
-            $router->post('auth/login', $authController.'@postLogin');
+            $router->post('auth/login', $authController.'@postLogin')->middleware('admin.throttle-login');
             $router->get('auth/logout', $authController.'@getLogout')->name('admin.logout');
             $router->get('auth/setting', $authController.'@getSetting')->name('admin.setting');
             $router->put('auth/setting', $authController.'@putSetting');
+            $router->get('auth/two-factor', '\AliAkel\Admin\Controllers\TwoFactorController@show')->name('admin.two-factor');
+            $router->post('auth/two-factor', '\AliAkel\Admin\Controllers\TwoFactorController@verify')->name('admin.two-factor.verify');
+            $router->post('auth/two-factor/enable', '\AliAkel\Admin\Controllers\TwoFactorController@enable')->name('admin.two-factor.enable');
+            $router->post('auth/two-factor/disable', '\AliAkel\Admin\Controllers\TwoFactorController@disable')->name('admin.two-factor.disable');
             $router->get('locale/{locale}', '\AliAkel\Admin\Controllers\LocaleController@update')->name('admin.locale');
             $router->post('richtext/image', '\AliAkel\Admin\Controllers\RichtextController@image')->name('admin.richtext.image');
         });

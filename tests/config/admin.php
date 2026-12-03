@@ -45,9 +45,19 @@ return [
     'secure' => false,
 
     /*
+     * Off by default in tests, TwoFactorTest turns it on.
+     */
+    'two_factor' => [
+        'enable' => false,
+        'force'  => false,
+    ],
+
+    /*
      * AliAkel Admin auth setting.
      */
     'auth' => [
+        'excepts' => ['auth/login', 'auth/logout'],
+
         'guards' => [
             'admin' => [
                 'driver'   => 'session',

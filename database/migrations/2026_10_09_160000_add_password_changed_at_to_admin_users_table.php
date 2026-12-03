@@ -21,6 +21,11 @@ class AddPasswordChangedAtToAdminUsersTable extends Migration
      */
     public function up()
     {
+        // Fresh installs already get the column from create_admin_tables.
+        if (Schema::hasColumn(config('admin.database.users_table'), 'password_changed_at')) {
+            return;
+        }
+
         Schema::table(config('admin.database.users_table'), function (Blueprint $table) {
             $table->timestamp('password_changed_at')->nullable()->after('remember_token');
         });

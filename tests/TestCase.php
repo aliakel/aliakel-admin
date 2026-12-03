@@ -79,6 +79,8 @@ class TestCase extends BaseTestCase
 
         DB::select("delete from `migrations` where `migration` = '2016_01_04_173148_create_admin_tables'");
         DB::select("delete from `migrations` where `migration` = '2026_10_09_000000_add_titles_to_admin_menu_table'");
+        DB::select("delete from `migrations` where `migration` = '2026_10_09_160000_add_password_changed_at_to_admin_users_table'");
+        DB::select("delete from `migrations` where `migration` = '2026_12_03_000000_add_two_factor_to_admin_users_table'");
 
         parent::tearDown();
     }

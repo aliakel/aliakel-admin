@@ -191,6 +191,35 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Login rate limit
+    |--------------------------------------------------------------------------
+    |
+    | Login attempts allowed per IP address within decay_seconds. Set
+    | max_attempts to 0 to turn the limit off.
+    |
+    */
+    'login_throttle' => [
+        'max_attempts'  => env('ADMIN_LOGIN_MAX_ATTEMPTS', 5),
+        'decay_seconds' => 60,
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Two-factor authentication
+    |--------------------------------------------------------------------------
+    |
+    | Authenticator-app codes as a second login step.
+    | force true: every admin must set it up right after login.
+    | force false: optional, each admin can turn it on from the user menu.
+    |
+    */
+    'two_factor' => [
+        'enable' => env('ADMIN_2FA_ENABLED', true),
+        'force'  => env('ADMIN_2FA_FORCE', true),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | AliAkel Admin upload setting
     |--------------------------------------------------------------------------
     |

@@ -25,6 +25,7 @@ class AdminServiceProvider extends ServiceProvider
         Console\ImportCommand::class,
         Console\CreateUserCommand::class,
         Console\ResetPasswordCommand::class,
+        Console\ResetTwoFactorCommand::class,
         Console\ExtendCommand::class,
         Console\ExportSeedCommand::class,
         Console\MinifyCommand::class,
@@ -49,6 +50,8 @@ class AdminServiceProvider extends ServiceProvider
         'admin.bootstrap'              => Middleware\Bootstrap::class,
         'admin.session'                => Middleware\Session::class,
         'admin.force-password-change'  => Middleware\ForcePasswordChange::class,
+        'admin.throttle-login'         => Middleware\ThrottleLogin::class,
+        'admin.two-factor'             => Middleware\TwoFactor::class,
     ];
 
     /**
@@ -60,6 +63,7 @@ class AdminServiceProvider extends ServiceProvider
         'admin' => [
             'admin.locale',
             'admin.auth',
+            'admin.two-factor',
             'admin.force-password-change',
             'admin.pjax',
             'admin.log',
@@ -77,6 +81,9 @@ class AdminServiceProvider extends ServiceProvider
     public function boot()
     {
         $this->loadViewsFrom(__DIR__.'/../resources/views', 'admin');
+
+        // admin::admin.* works even when the app's published lang files are older.
+        $this->loadTranslationsFrom(__DIR__.'/../resources/lang', 'admin');
 
         $this->ensureHttps();
 
@@ -177,6 +184,8 @@ class AdminServiceProvider extends ServiceProvider
     {
         $this->loadAdminAuthConfig();
 
+        $this->loadTwoFactorConfig();
+
         $this->registerRouteMiddleware();
 
         $this->commands($this->commands);
@@ -192,6 +201,19 @@ class AdminServiceProvider extends ServiceProvider
     protected function loadAdminAuthConfig()
     {
         config(Arr::dot(config('admin.auth', []), 'auth.'));
+    }
+
+    /**
+     * Two-factor defaults for apps whose published config/admin.php predates the setting.
+     *
+     * @return void
+     */
+    protected function loadTwoFactorConfig()
+    {
+        config(['admin.two_factor' => config('admin.two_factor', []) + [
+            'enable' => env('ADMIN_2FA_ENABLED', true),
+            'force'  => env('ADMIN_2FA_FORCE', true),
+        ]]);
     }
 
     /**

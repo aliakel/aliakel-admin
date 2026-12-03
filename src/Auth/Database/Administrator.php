@@ -22,6 +22,8 @@ class Administrator extends Model implements AuthenticatableContract
 
     protected $fillable = ['username', 'password', 'name', 'avatar', 'password_changed_at'];
 
+    protected $hidden = ['two_factor_secret', 'two_factor_recovery_codes', 'two_factor_last_used'];
+
     /**
      * The attributes that should be cast.
      *

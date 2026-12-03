@@ -42,6 +42,8 @@ class ForcePasswordChange
         $excepts = [
             'auth/setting',
             'auth/logout',
+            'auth/two-factor',
+            'auth/two-factor/*',
             'locale/*',
         ];
 

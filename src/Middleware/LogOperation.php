@@ -25,7 +25,7 @@ class LogOperation
                 'path'    => substr($request->path(), 0, 255),
                 'method'  => $request->method(),
                 'ip'      => $request->getClientIp(),
-                'input'   => json_encode($request->input()),
+                'input'   => json_encode($request->routeIs('admin.two-factor*') ? [] : $request->input()),
             ];
 
             try {
