@@ -99,6 +99,7 @@ On by default: after login every admin must set up an authenticator app before u
 ```dotenv
 ADMIN_2FA_ENABLED=true   # false turns the feature off
 ADMIN_2FA_FORCE=true     # false makes it optional (user menu > Two-factor authentication)
+ADMIN_2FA_TRUST_DAYS=30  # "Trust this device" skips the code in that browser for N days, 0 hides it
 ```
 
 When upgrading an existing app, add the new columns. Two-factor stays inactive until they exist:

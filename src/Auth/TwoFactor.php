@@ -7,6 +7,7 @@ use BaconQrCode\Renderer\ImageRenderer;
 use BaconQrCode\Renderer\RendererStyle\RendererStyle;
 use BaconQrCode\Writer;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Cookie;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Str;
 use PragmaRX\Google2FA\Google2FA;
@@ -62,6 +63,72 @@ class TwoFactor
     protected static function sessionToken(Model $user): string
     {
         return hash('sha256', $user->getKey().'|'.$user->getAttributes()['two_factor_secret']);
+    }
+
+    /**
+     * Days a browser may skip the code after "Trust this device" (0: never).
+     */
+    public static function trustDays(): int
+    {
+        return max(0, (int) config('admin.two_factor.trust_days'));
+    }
+
+    /**
+     * Remember this browser. The cookie is signed with the app key and tied to the
+     * current secret and password, so resetting two-factor or changing the password
+     * stops every trusted device.
+     */
+    public static function trustDevice(Model $user): void
+    {
+        if (!$days = static::trustDays()) {
+            return;
+        }
+
+        $expires = now()->addDays($days)->getTimestamp();
+
+        Cookie::queue(Cookie::make(
+            static::trustCookieName($user),
+            $expires.'|'.static::trustSignature($user, $expires),
+            $days * 1440,
+            admin_base_path(),
+            null,
+            request()->secure() ?: null,
+            true,
+            false,
+            'lax'
+        ));
+    }
+
+    public static function deviceTrusted(Model $user): bool
+    {
+        $parts = explode('|', (string) request()->cookie(static::trustCookieName($user)), 2);
+
+        if (!static::trustDays() || count($parts) !== 2 || !ctype_digit($parts[0])) {
+            return false;
+        }
+
+        [$expires, $signature] = $parts;
+
+        return (int) $expires > now()->getTimestamp()
+            && (int) $expires <= now()->addDays(static::trustDays())->getTimestamp()
+            && hash_equals(static::trustSignature($user, (int) $expires), $signature);
+    }
+
+    protected static function trustCookieName(Model $user): string
+    {
+        return 'admin_2fa_trust_'.$user->getKey();
+    }
+
+    protected static function trustSignature(Model $user, int $expires): string
+    {
+        $attributes = $user->getAttributes();
+
+        return hash_hmac('sha256', implode('|', [
+            $user->getKey(),
+            $expires,
+            $attributes['two_factor_secret'] ?? '',
+            $attributes['password'] ?? '',
+        ]), (string) config('app.key'));
     }
 
     public static function generateSecret(): string

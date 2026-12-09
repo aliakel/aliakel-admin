@@ -27,6 +27,7 @@ return [
     'two_factor_recovery_help' => 'Save these recovery codes somewhere safe. Each one works once if you lose your device. They will not be shown again.',
     'two_factor_continue' => 'I saved them, continue',
     'two_factor_back' => 'Back',
+    'two_factor_trust' => 'Trust this device for :days days',
     'avatar'                => 'Avatar',
     'list'                  => 'List',
     'new'                   => 'New',

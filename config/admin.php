@@ -211,11 +211,14 @@ return [
     | Authenticator-app codes as a second login step.
     | force true: every admin must set it up right after login.
     | force false: optional, each admin can turn it on from the user menu.
+    | trust_days: how long "Trust this device" skips the code in that browser
+    | (0 hides the option). Resetting two-factor or the password ends it.
     |
     */
     'two_factor' => [
-        'enable' => env('ADMIN_2FA_ENABLED', true),
-        'force'  => env('ADMIN_2FA_FORCE', true),
+        'enable'     => env('ADMIN_2FA_ENABLED', true),
+        'force'      => env('ADMIN_2FA_FORCE', true),
+        'trust_days' => env('ADMIN_2FA_TRUST_DAYS', 30),
     ],
 
     /*

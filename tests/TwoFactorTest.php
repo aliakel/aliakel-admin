@@ -13,7 +13,7 @@ class TwoFactorTest extends TestCase
     {
         parent::setUp();
 
-        config(['admin.two_factor' => ['enable' => true, 'force' => true]]);
+        config(['admin.two_factor' => ['enable' => true, 'force' => true, 'trust_days' => 30]]);
 
         $this->admin = Administrator::first();
         $this->admin->forceFill(['password_changed_at' => now()])->save();
@@ -146,5 +146,75 @@ class TwoFactorTest extends TestCase
         $this->enrol();
         $this->artisan('admin:reset-two-factor', ['username' => 'admin']);
         $this->assertFalse(TwoFactor::enabled($this->admin->fresh()));
+    }
+
+    /**
+     * Pass the challenge with "Trust this device" and return the cookie it set.
+     */
+    protected function trustedCookie(string $secret): array
+    {
+        $this->login();
+        $this->call('POST', 'admin/auth/two-factor', ['code' => $this->nextCode($secret), 'trust_device' => '1']);
+
+        foreach ($this->response->headers->getCookies() as $cookie) {
+            if ($cookie->getName() === 'admin_2fa_trust_'.$this->admin->id) {
+                return [$cookie->getName() => $cookie->getValue()];
+            }
+        }
+
+        $this->fail('No trust cookie was set.');
+    }
+
+    protected function newSessionWith(array $cookies)
+    {
+        $this->app['session']->flush();
+        $this->login();
+
+        return $this->call('GET', 'admin/auth/users', [], $cookies);
+    }
+
+    public function testTrustedDeviceSkipsTheCode()
+    {
+        [$secret] = $this->enrol();
+        $cookies = $this->trustedCookie($secret);
+
+        $this->newSessionWith($cookies);
+        $this->assertResponseOk();
+
+        $this->newSessionWith([]);
+        $this->assertRedirectedTo('admin/auth/two-factor');
+
+        $this->newSessionWith(['admin_2fa_trust_'.$this->admin->id => 'forged']);
+        $this->assertRedirectedTo('admin/auth/two-factor');
+
+        \Illuminate\Support\Carbon::setTestNow(now()->addDays(31));
+        $this->newSessionWith($cookies);
+        $this->assertRedirectedTo('admin/auth/two-factor');
+        \Illuminate\Support\Carbon::setTestNow();
+    }
+
+    public function testPasswordChangeEndsTrust()
+    {
+        [$secret] = $this->enrol();
+        $cookies = $this->trustedCookie($secret);
+
+        $this->admin->forceFill(['password' => bcrypt('new password')])->save();
+
+        $this->newSessionWith($cookies);
+        $this->assertRedirectedTo('admin/auth/two-factor');
+    }
+
+    public function testNoTrustWhenTurnedOff()
+    {
+        config(['admin.two_factor.trust_days' => 0]);
+        [$secret] = $this->enrol();
+
+        $this->login();
+        $this->call('GET', 'admin/auth/two-factor');
+        $this->dontSee('trust_device');
+        $this->call('POST', 'admin/auth/two-factor', ['code' => $this->nextCode($secret), 'trust_device' => '1']);
+        foreach ($this->response->headers->getCookies() as $cookie) {
+            $this->assertStringStartsNotWith('admin_2fa_trust_', $cookie->getName());
+        }
     }
 }

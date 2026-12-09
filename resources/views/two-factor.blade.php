@@ -39,6 +39,12 @@
           @endforeach
           <input type="text" class="form-control" dir="ltr" name="code" aria-label="{{ trans('aliakel-admin::admin.two_factor_code') }}" placeholder="{{ trans('aliakel-admin::admin.two_factor_code') }}" autocomplete="one-time-code" @if($step === 'setup')inputmode="numeric"@endif required autofocus>
         </div>
+        @if($step !== 'manage' && ($trustDays = \AliAkel\Admin\Auth\TwoFactor::trustDays()))
+        <label class="inline-flex items-center gap-2 text-sm text-slate-600">
+          <input type="checkbox" name="trust_device" value="1">
+          {{ trans('aliakel-admin::admin.two_factor_trust', ['days' => $trustDays]) }}
+        </label>
+        @endif
         <input type="hidden" name="_token" value="{{ csrf_token() }}">
         <div class="flex items-center justify-between gap-3">
           @if($step === 'manage' || ($step === 'setup' && !config('admin.two_factor.force')))

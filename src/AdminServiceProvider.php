@@ -214,6 +214,7 @@ class AdminServiceProvider extends ServiceProvider
         config(['admin.two_factor' => config('admin.two_factor', []) + [
             'enable' => env('ADMIN_2FA_ENABLED', true),
             'force'  => env('ADMIN_2FA_FORCE', true),
+            'trust_days' => env('ADMIN_2FA_TRUST_DAYS', 30),
         ]]);
     }
 

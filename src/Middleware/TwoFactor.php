@@ -28,6 +28,12 @@ class TwoFactor
             return $next($request);
         }
 
+        if (TwoFactorAuth::enabled($user) && TwoFactorAuth::deviceTrusted($user)) {
+            TwoFactorAuth::markPassed($user);
+
+            return $next($request);
+        }
+
         if ($request->expectsJson() || ($request->ajax() && !$request->pjax())) {
             abort(403, trans('aliakel-admin::admin.two_factor_required'));
         }

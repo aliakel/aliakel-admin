@@ -46,6 +46,7 @@ class TwoFactorController extends Controller
         $this->checkCode($request, $user);
 
         TwoFactor::markPassed($user);
+        $this->trustDeviceIfAsked($request, $user);
 
         return redirect()->intended(admin_url('/'));
     }
@@ -70,6 +71,7 @@ class TwoFactorController extends Controller
 
         $request->session()->forget(self::PENDING_SECRET);
         TwoFactor::markPassed($user);
+        $this->trustDeviceIfAsked($request, $user);
 
         return redirect(admin_url('auth/two-factor'))->with('two_factor_recovery_codes', $recoveryCodes);
     }
@@ -87,6 +89,13 @@ class TwoFactorController extends Controller
         $request->session()->forget(TwoFactor::SESSION_KEY);
 
         return redirect(admin_url('/'));
+    }
+
+    protected function trustDeviceIfAsked(Request $request, $user): void
+    {
+        if ($request->boolean('trust_device')) {
+            TwoFactor::trustDevice($user->fresh());
+        }
     }
 
     protected function user()
