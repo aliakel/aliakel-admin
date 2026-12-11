@@ -1928,6 +1928,45 @@ body[data-skin$="-light"] .sidebar-form input {
     min-height: 2.75rem;
 }
 
+/*
+ * Hand-built filter forms: add "la-filters" to the form and every control in it
+ * (search and date inputs, small inputs, selects, Select2 and buttons) is as tall
+ * as a select, whatever size class it carries.
+ */
+.la-filters .form-control,
+.la-filters .form-control.input-sm,
+.la-filters .input-sm,
+.la-filters .select2-container--default .select2-selection--single {
+    height: 2.75rem;
+    min-height: 2.75rem;
+}
+
+.la-filters .form-control,
+.la-filters .form-control.input-sm,
+.la-filters .input-sm {
+    padding: 0 0.875rem;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+}
+
+.la-filters textarea.form-control {
+    height: auto;
+    padding-block: 0.625rem;
+}
+
+.la-filters .btn,
+.la-filters .btn.btn-sm,
+.la-filters .btn.btn-xs {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    height: 2.75rem;
+    padding-block: 0;
+    padding-inline: 1rem;
+    font-size: 0.875rem;
+}
+
 /* Footer: buttons aligned with the fields and at regular size. */
 .filter-box .box-footer > .row > [class*="col-"] {
     width: 100%;
